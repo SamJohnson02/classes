@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>API Gateway to Lambda to Flask</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 2rem;
+        background-color: #f4f4f4;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      #response {
+        margin-top: 20px;
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lab 10</h1>
+    <button onclick="callApi()">Call API</button>
+    <div id="response">Click the button to see the response.</div>
+    <script>
+      async function callApi() {
+        const apiUrl =
+          "https://wxqkn2cej5.execute-api.us-east-1.amazonaws.com/Lab9/"; 
+
+        document.getElementById("response").textContent = "Loading...";
+        try {
+          const res = await fetch(apiUrl, {
+            method: "GET", 
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+          }
+          const data = await res.json();
+          const parsedBody = JSON.parse(data.body); // This gives you { message: "Hello from EC2 Flask!" }
+          document.getElementById("response").textContent = parsedBody.message;
+        } catch (error) {
+          console.error("API call failed:", error);
+          document.getElementById("response").textContent =
+            "Error: " + error.message;
+        }
+      }
+    </script>
+  </body>
+</html>

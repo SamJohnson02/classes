@@ -1,0 +1,28 @@
+#top{
+  background-color: teal;
+  margin: 0;
+  padding: 0;
+}
+
+#middle {
+  background-color: pink;
+}
+
+#bottom {
+  background-color: coral !important;
+}
+
+body{
+  background-color: beige;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.box {
+  height: 5em;
+  padding: 0;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+}

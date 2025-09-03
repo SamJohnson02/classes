@@ -1,0 +1,480 @@
+---
+title: "A2_3"
+format:
+  html:
+    code-fold: false
+execute: 
+  warning: false
+editor: visual
+author: "Sam Johnson"
+date: "10/17/2024"
+---
+
+#### Los Angeles Airport - Data Analysis
+
+#### Load the necessary libraries
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(readr)
+library(ggthemes)
+
+```
+
+#### Get the data
+
+##### Modify the file reference to the file on your computer
+
+```{r}
+
+path = "/Users/samjohnson/Data Science"
+# e.g., C:/Users/Downloads
+
+file_name = "Los_Angeles_International_Airport_-_Passenger_Count_By_Carrier_Type.csv"
+
+file_path = paste0(path,"/",file_name)
+
+LAX_Data <- read_csv(file_path)
+```
+
+```{r}
+LAX_Data |> 
+  glimpse()
+
+```
+
+View selected columns without storing the results
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) 
+```
+
+View selected columns without storing the results; show first few rows
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) |> 
+  head()
+```
+
+View selected columns without storing the results; show last few rows
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) |> 
+  tail()
+```
+
+Select needed columns and save the result in a new data frame
+
+```{r}
+LAX_Data2 <- LAX_Data |> 
+  select(Arrival_Departure, FlightType) 
+
+LAX_Data2 |> 
+  glimpse()
+```
+
+Remove the column not needed and reassign the result to the data frame
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  select(-DataExtractDate)
+
+# View the data frame to see the columns
+LAX_Data |> 
+  glimpse()
+
+```
+
+Rename a column
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  rename(ReportedDate = ReportPeriod)
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### Convert data in 'character' data type to 'date' data type
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(newDate1 = as.Date(ReportedDate, format = "%m/%d/%Y"))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### Extract the necessary part of the data since hour, minute, sec is not needed
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  mutate(ReportedDate2 = substr(ReportedDate,1,10))
+
+LAX_Data |> 
+  glimpse()
+```
+
+```{r}
+# Create a new column called newDate and convert the data type from character to date 
+# format
+LAX_Data <- LAX_Data |> 
+  mutate(newDate2 = mdy_hms(ReportedDate))
+
+# if mdy function is applied, the data should be in the same format
+LAX_Data <- LAX_Data |> 
+  mutate(newDate3 = mdy(ReportedDate2))
+
+LAX_Data |> 
+  glimpse()
+```
+
+##### Find difference between two dates
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(dateDiffDays = difftime(newDate1, newDate3, units="days"))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+Convert the date difference column to numeric format
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(dateDiffDays = as.numeric(dateDiffDays))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+Filter the data frame to see if there are any anomalies
+
+```{r}
+LAX_Data |> 
+  filter(dateDiffDays < 0 | dateDiffDays > 0 ) |> 
+  head()
+```
+
+Convert column names to a consistent format using `clean_names()` from the `janitor` package
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  clean_names()  
+  
+```
+
+Remove the columns not needed: reported_date, reported_date2, new_date2, new_date3, date_diff_days
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  select(-reported_date, -reported_date2, -new_date2, -new_date3, -date_diff_days)
+```
+
+Change name of column new_date1 to reported_date
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  rename(reported_date = new_date1)
+```
+
+Check for any duplicate records\
+<http://jenrichmond.rbind.io/post/digging-into-the-janitor-package/>\
+
+```{r}
+LAX_Data |> 
+  get_dupes() 
+```
+
+Use the date values to extract year, month, day, and weekday. Put these in separate columns
+
+```{r}
+
+LAX_Data <- LAX_Data |>  
+  mutate(year_reported = format(reported_date, format = "%Y")) 
+
+LAX_Data <- LAX_Data |>  
+  mutate(month_reported = format(reported_date, format = "%m")) 
+
+LAX_Data <- LAX_Data |>  
+  mutate(day_reported = format(reported_date, format = "%d"))
+
+LAX_Data <- LAX_Data |>  
+  mutate(week_day_reported = wday(reported_date, label = TRUE)) 
+
+```
+
+Using tabyl
+
+```{r}
+LAX_Data |> 
+  tabyl(flight_type)
+```
+
+Use tabyl on year, month, and day of week now
+
+```{r}
+LAX_Data |> 
+  tabyl(year_reported, month_reported, week_day_reported)
+```
+
+Show the total passenger count, average passenger count and number of records for each flight type
+
+```{r}
+LAX_Data |> 
+  group_by(flight_type) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup()
+```
+
+Show the total passenger count, average passenger count and number of records for each year
+
+```{r}
+LAX_Data |> 
+  group_by(year_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup()
+```
+
+Show the total passenger count, average passenger count and number of records for each month
+
+```{r}
+LAX_Data |> 
+  group_by(month_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup()
+```
+
+Show the total passenger count, average passenger count and number of records for each weekday
+
+```{r}
+LAX_Data |> 
+  group_by(week_day_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup()
+
+```
+
+Create some visualizations
+
+Bar chart (Vertical) - Column Chart
+
+```{r}
+passenger_table <- LAX_Data |> 
+  group_by(flight_type) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup() 
+
+passenger_table |> 
+ggplot(aes(x = reorder(flight_type, Number_Of_Records), y = Number_Of_Records)) +
+geom_bar(
+  stat = "identity", 
+  fill = "steelblue"
+  ) +
+labs(
+  title = "Total Number of Passengers by Each Flight Type",     
+  subtitle = "Data from 2006 to 2023", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/" 
+  ) +
+labs( 
+  x = "Flight Type", 
+  y = "Total Number of Passengers" 
+  ) +
+theme_economist()
+```
+
+Bar chart (Horizontal)
+
+```{r}
+LAX_Data |> 
+  group_by(flight_type) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup() |> 
+ggplot(aes(x = reorder(flight_type, Number_Of_Records), y = Number_Of_Records)) +
+geom_bar(
+  stat = "identity", 
+  fill = "steelblue"
+  ) +
+labs(
+  title = "Total Number of Passengers by Each Flight Type",     subtitle = "Data from  to ", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/" 
+  ) +
+labs( 
+  x = "Flight Type", 
+  y = "Total Number of Passengers" 
+  ) +
+  coord_flip() +
+  theme_economist()
+```
+
+Create two other bar charts (one vertical and one horizontal) based on the summarized data you had created earlier.
+
+```{r}
+LAX_Data |> 
+  group_by(year_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  ungroup() |> 
+ggplot(aes(x = year_reported, y = Average_Passengers)) +
+geom_bar(
+  stat = "identity", 
+  fill = "coral2"
+  ) +
+labs(
+  title = "Average Number of Passengers by Each Year Reported",     subtitle = "Data from 2006 to 2023", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/"
+  ) +
+labs( 
+  x = "Year Reported", 
+  y = "Average Number of Passengers" 
+  ) +
+  theme_economist()
+```
+
+```{r}
+LAX_Data |> 
+  group_by(year_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  ungroup() |> 
+ggplot(aes(x = year_reported, y = Average_Passengers)) +
+geom_bar(
+  stat = "identity", 
+  fill = "coral2"
+  ) +
+labs(
+  title = "Average Number of Passengers by Each Year Reported",     subtitle = "Data from 2006 to 2023", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/"
+  ) +
+labs( 
+  x = "Year Reported", 
+  y = "Average Number of Passengers" 
+  ) +
+  coord_flip() +
+  theme_economist()
+```
+
+Line Chart - Number of Passengers by Year
+
+```{r}
+LAX_Data |> 
+  group_by(year_reported) |> 
+  summarize(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n() 
+  ) |> 
+  arrange(desc(Total_Passengers)) |> 
+  ungroup() |>
+ggplot(
+  aes(x = lubridate::ymd(year_reported, truncated = 2L), y = Total_Passengers)
+  ) +
+geom_line(
+  linetype = "dashed", 
+  color = "#0099f9", 
+  linewidth = 2
+  ) +
+geom_point(
+  color = "#0099f9", 
+  size = 5
+  ) +
+labs( 
+  title = "Trend in Total Number of Passengers", 
+  subtitle = "Data from 2006 to 2023", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/" 
+  ) +
+labs( 
+  x = "Year", 
+  y = "Total Number of Passengers" 
+  ) +
+theme_economist()
+```
+
+Create a line chart for months for a particular year
+
+Hint: You will need to pre-filter data for that year before you employ ggplot to create the line chart.
+
+```{r}
+LAX_Data |> 
+  filter(year_reported == 2022) |> 
+  group_by(month_reported) |>
+  summarise(
+    Total_Passengers = sum(passenger_count),
+    Average_Passengers = mean(passenger_count, na.rm = TRUE),
+    Number_Of_Records = n()
+  ) |>
+  ungroup() |> 
+  ggplot(
+  aes(x = month_reported, y = Total_Passengers, group = 1)
+  ) +
+geom_line(
+  linetype = "solid", 
+  color = "#0099f9", 
+  linewidth = 2
+  ) +
+geom_point(
+  color = "#0099f9", 
+  size = 5
+  ) +
+labs( 
+  title = "Trend in Total Number of Passengers in 2022", 
+  subtitle = "Data From January 2022 to December 2022", 
+  caption = "Source: LA Data Portal, https://data.lacity.org/" 
+  ) +
+labs( 
+  x = "Month Reported", 
+  y = "Total Number of Passengers" 
+  ) +
+theme_economist()
+```

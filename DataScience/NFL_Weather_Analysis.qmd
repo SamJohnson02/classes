@@ -1,0 +1,219 @@
+---
+title: "NFL Weather Analysis"
+author: "Sam Johnson"
+format: html
+editor: visual
+---
+
+Load the Libraries
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+library(ggthemes)
+library(janitor)
+```
+
+Import Data
+
+```{r}
+nfl_weather_Data <- read_csv("/Users/samjohnson/Data Science/nfl_weather_data.csv")
+View(nfl_weather_Data)
+```
+
+clean data
+
+```{r}
+nfl_weather_Data <- nfl_weather_Data |> 
+  clean_names()
+```
+
+```{r}
+nfl_weather_Data |> 
+  glimpse()
+```
+
+```{r}
+nfl_weather_Data <- nfl_weather_Data |> 
+  mutate(date_recorded = mdy(date))
+```
+
+create total score
+
+```{r}
+nfl_weather_Data <- nfl_weather_Data |> 
+  mutate(total_score = home_score + away_score)
+```
+
+Wind Speed Histogram
+
+```{r}
+nfl_weather_Data |> 
+  filter(!is.na(wind_mph)) |> 
+  ggplot(aes(x=wind_mph)) +
+  geom_histogram(
+    binwidth=2, 
+    color = "darkblue", 
+    fill = "lightblue"
+    ) +
+  geom_vline(
+    xintercept = mean(nfl_weather_Data$wind_mph, na.rm = TRUE), 
+    linetype="dotted",
+    color = "black", 
+    linewidth=1.5
+    ) +
+  labs(
+    title = "Histogram: Wind speed",
+    subtitle = "Wind speed during NFL games",
+    x = "Wind speed in mph",
+    y = "Number of observations",
+    caption = "Source: NFL Weather Analysis"
+  )
+```
+
+Wind Chill Histogram
+
+```{r}
+nfl_weather_Data |> 
+  filter(!is.na(wind_chill)) |> 
+  ggplot(aes(x=wind_chill)) +
+  geom_histogram(
+    binwidth=2, 
+    color = "darkblue", 
+    fill = "lightblue"
+    ) +
+  geom_vline(
+    xintercept = mean(nfl_weather_Data$wind_chill, na.rm = TRUE), 
+    linetype="dotted",
+    color = "black", 
+    linewidth=1.5
+    ) +
+  labs(
+    title = "Histogram: Wind chill",
+    subtitle = "Wind chill during NFL games",
+    x = "Wind chill",
+    y = "Number of observations",
+    caption = "Source: NFL Weather Analysis"
+  )
+```
+
+Add new Renamed Home Teams column
+
+```{r}
+nfl_weather_Data <- nfl_weather_Data |>  
+  mutate(home_team_initials =
+         case_when(
+           home_team == "Arizona Cardinals" ~ "ARI",
+           home_team == "Atlanta Falcons" ~ "ATL",
+           home_team == "Baltimore Ravens" ~ "BAL",
+           home_team == "Buffalo Bills" ~ "BUF",
+           home_team == "Carolina Panthers" ~ "CAR",
+           home_team == "Chicago Bears" ~ "CHI",
+           home_team == "Cincinnati Bengals" ~ "CIN",
+           home_team == "Cleveland Browns" ~ "CLE",
+           home_team == "Dallas Cowboys" ~ "DAL",
+           home_team == "Denver Broncos" ~ "DEN",
+           home_team == "Detroit Lions" ~ "DET",
+           home_team == "Green Bay Packers" ~ "GB",
+           home_team == "Houston Texans" ~ "HOU",
+           home_team == "Indianapolis Colts" ~ "IND",
+           home_team == "Jacksonville Jaguars" ~ "JAX",
+           home_team == "Kansas City Chiefs" ~ "KC",
+           home_team == "Las Vegas Raiders" ~ "LV",
+           home_team == "Los Angeles Chargers" ~ "LAC",
+           home_team == "Los Angeles Rams" ~ "LAR",
+           home_team == "Miami Dolphins" ~ "MIA",
+           home_team == "Minnesota Vikings" ~ "MIN",
+           home_team == "New England Patriots" ~ "NE",
+           home_team == "New Orleans Saints" ~ "NO",
+           home_team == "New York Giants" ~ "NYG",
+           home_team == "New York Jets" ~ "NYJ",
+           home_team == "Philadelphia Eagles" ~ "PHI",
+           home_team == "Pittsburgh Steelers" ~ "PIT",
+           home_team == "San Francisco 49ers" ~ "SF",
+           home_team == "Seattle Seahawks" ~ "SEA",
+           home_team == "Tampa Bay Buccaneers" ~ "TB",
+           home_team == "Tennessee Titans" ~ "TEN",
+           home_team == "Washington Commanders" ~ "WAS",
+           .default = "None"
+         ))
+```
+
+Bar Chart1
+
+```{r}
+nfl_weather_Data |> 
+  group_by(home_team_initials) |> 
+  summarize(mean_home_score = mean(home_score, na.rm = TRUE)) |> 
+  ungroup() |> 
+  ggplot(aes(x = home_team_initials, y = mean_home_score, fill = home_team_initials)) +
+  geom_col(color = "black") +  # Create the bar chart and outline the bars with black
+  labs(
+    title = "Mean home score for each team",
+    subtitle = "Average Home Score for each Home Team",
+    x = "Home Team",
+    y = "Mean Home Score",
+    caption = "Source: NFL Weather Analysis"
+  ) +
+  theme_minimal() +  # Use a minimal theme
+  scale_y_continuous(breaks = seq(0, 30, 2)) 
+```
+
+create Temperature ranges
+
+```{r}
+nfl_weather_Data <- nfl_weather_Data |> 
+  mutate(temp_ranges = 
+           case_when(
+             temperature < 10 ~ '0 - 9',
+             temperature >= 10 & temperature < 20 ~ '10 - 19',
+             temperature >= 20 & temperature < 30 ~ '20 - 29',
+             temperature >= 30 & temperature < 40 ~ '30 - 39',
+             temperature >= 40 & temperature < 50 ~ '40 - 49',
+             temperature >= 50 & temperature < 60 ~ '50 - 59',
+             temperature >= 60 & temperature < 70 ~ '60 - 69',
+             temperature >= 70 & temperature < 80 ~ '70 - 79',
+             temperature >= 80 & temperature < 90 ~ '80 - 89',
+             temperature >= 90 & temperature < 100 ~ '90 - 99',
+             temperature >= 100 ~ '100+'
+           ))
+```
+
+Bar Chart 2
+
+```{r}
+nfl_weather_Data |> 
+  group_by(temp_ranges) |> 
+  summarise(mean_total_score = mean(total_score, na.rm = TRUE)) |> 
+  ggplot(aes(x = temp_ranges, y = mean_total_score, fill = temp_ranges)) +
+  geom_col(color = "black") +
+  labs(
+    title = "Mean Home scrore for each temperature range",
+    subtitle = "Temperature ranges",
+    x = "Temperature ranges",
+    y = "Mean Home Score",
+    caption = "Source: NFL Weather Analysis"
+  ) +
+  theme_minimal() +
+  scale_y_continuous(breaks = seq(0, 100, 5))
+
+```
+
+Line Chart 1
+
+```{r}
+
+nfl_weather_Data|> 
+  filter(home_team == "Minnesota Vikings") |> 
+ggplot(aes(x = date_recorded, y = temperature)) +
+  geom_line(color = "red4", linewidth = 1) +
+  geom_point(size = 1, color = "blue4") + # Add points for emphasis
+  labs(
+    title = "Trend in temperature For MN Vikings Home Games",
+    caption = "Source: NFL Weather Analysis",
+    x = "Date Recorded",
+    y = "Temperature"
+  ) + 
+  theme_economist() +  # Use the economist theme
+  scale_y_continuous(breaks = seq(0, 100, 20))
+```

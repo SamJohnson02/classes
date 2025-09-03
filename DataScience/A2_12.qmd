@@ -1,0 +1,209 @@
+---
+title: "A2_12"
+format: html
+editor: visual
+author: Sam Johnson
+---
+
+# load Libraries
+```{r}
+library(tidyverse)
+library(janitor)
+library(ggthemes)
+library(knitr)
+library(readxl)
+```
+
+# import data
+```{r}
+inspect_Data <- read_excel("/Users/samjohnson/Data Science/Chicago_Food_Inspections.xlsx")
+```
+
+
+# glimpse data
+```{r}
+inspect_Data |> 
+  glimpse()
+```
+
+
+#clean data and create dates
+```{r}
+inspect_Data <- inspect_Data |> 
+  clean_names()
+
+inspect_Data <- inspect_Data |> 
+  select(inspection_id, license_number, dba_name, facility_type, risk,inspection_date, inspection_type, results)
+
+inspect_Data <- inspect_Data |>
+  mutate(inspection_date = ymd(inspection_date))
+
+inspect_Data <- inspect_Data |>
+  mutate(year_inspected = format(inspection_date, format = "%Y"))
+
+inspect_Data <- inspect_Data |>
+  mutate(month_inspected = format(inspection_date, format = "%m"))
+
+inspect_Data <- inspect_Data |>
+  mutate(day_inspected = format(inspection_date, format = "%d"))
+
+inspect_Data <- inspect_Data |>
+  mutate(weekday_inspected = wday(inspection_date, label = TRUE, abbr = FALSE))
+
+```
+
+#Task 1
+
+# Create a table that shows the number of records for each facility type. Make sure to filter out any NA    values. Sort by number of records in descending order. Use top_n(5) at the end to show top 5 categories.
+```{r}
+inspect_Data |> 
+  filter(!is.na(facility_type)) |> 
+  group_by(facility_type) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  top_n(5)
+```
+
+# Task 2
+
+# Create a table that shows the number of records for each type of risk (risk column). Make sure to filter out any NA values. Sort by number of records in descending order.
+```{r}
+inspect_Data |> 
+  filter(!is.na(risk)) |> 
+  group_by(risk) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 3
+
+#Create a table that shows the number of records for each type of inspection (inspection_type column). Make sure to filter out any NA values. Sort by number of records in descending order. Use top_n(10) at the end to show top 10 categories. 
+```{r}
+inspect_Data |> 
+  filter(!is.na(inspection_type)) |> 
+  group_by(inspection_type) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  top_n(10)
+```
+
+# Task 4
+
+# Create a table that shows the number of records for each type of result (results column). Make sure to filter out any NA values. Sort by number of records in descending order.
+```{r}
+inspect_Data |> 
+  filter(!is.na(results)) |> 
+  group_by(results) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 5
+
+# Create a table that shows the number of records for each year of inspection (year_inspected column). Make sure to filter out any NA values. Sort by number of records in descending order.
+
+```{r}
+inspect_Data |> 
+  filter(!is.na(year_inspected)) |> 
+  group_by(year_inspected) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 6
+
+# Create a table that shows the number of records for each month of inspection (month_inspected column). Make sure to filter out any NA values. Sort by number of records in descending order.
+
+```{r}
+inspect_Data |> 
+  filter(!is.na(month_inspected)) |> 
+  group_by(month_inspected) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 7
+
+# Create a suitable bar chart for one of the tables above. You can choose which table to create the bar chart from. Use appropriate labels and title for the chart.
+
+```{r}
+inspect_Data |> 
+  filter(!is.na(month_inspected)) |> 
+  group_by(month_inspected) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  ggplot(aes(x = month_inspected, y = numberOfRecords)) +
+  geom_bar(stat = "identity", color = "black", fill = "red") +
+  labs(title = "Number of Records each Month", x = "Month Inspected", y = "Number of Records") +
+  theme_minimal() + 
+  coord_flip()
+```
+
+# Task 8 
+
+# Create a line chart that shows the number of inspections (records) over the years. 
+
+```{r}
+inspect_Data |> 
+  group_by(year_inspected) |> 
+  filter(!is.na(year_inspected)) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  ggplot(aes(x = ymd(year_inspected, truncated = 2L), y = numberOfRecords)) +
+  geom_line(size = 2, color = "blue") +
+  geom_point(size = 4, color = "black") +
+  labs(
+  title = "Food Inspections: City of Chicago", x = "Year", y = "Number of Inspections") +
+  theme_classic()
+```
+
+# Task 9
+
+# Only filter the records of inspect_Data where results (results column) value was "Out of Business". Using a line chart, show the trend in entities going out of business.
+
+```{r}
+inspect_Data |> 
+  filter(results == "Out of Business") |> 
+  group_by(year_inspected) |> 
+  filter(!is.na(year_inspected)) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+    ggplot(aes(x = ymd(year_inspected, truncated = 2L), y = numberOfRecords)) +
+  geom_line(size = 2, color = "blue") +
+  geom_point(size = 4, color = "black") +
+  labs(
+  title = "Food Inspections: City of Chicago", subtitle = "Out of Business", x = "Year"
+  , y = "Number of Inspections") +
+  theme_classic()
+```
+
+# Task 10
+
+# create your own: filter the result to only show restaurant as the facility type
+
+```{r}
+inspect_Data |> 
+  filter(facility_type == "Restaurant") |> 
+  group_by(year_inspected) |> 
+  filter(!is.na(year_inspected)) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+    ggplot(aes(x = ymd(year_inspected, truncated = 2L), y = numberOfRecords)) +
+  geom_line(size = 2, color = "blue") +
+  geom_point(size = 4, color = "black") +
+  labs(
+  title = "Food Inspections: City of Chicago", subtitle = "Out of Business", x = "Year"
+  , y = "Number of Inspections") +
+  theme_classic()
+```
+

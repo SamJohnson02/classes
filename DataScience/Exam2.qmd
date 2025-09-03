@@ -1,0 +1,174 @@
+---
+title: "Exam 2"
+author: "Sam Johnson"
+format: html
+editor: visual
+---
+
+Load the Libraries
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(ggthemes)
+library(readr)
+```
+
+\
+Load the Data
+
+```{r}
+LAX_Data <- read_csv("Data Science/Los_Angeles_International_Airport_-_Passenger_Traffic_By_Terminal.csv")
+```
+
+\
+Remove unwanted column
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  select(-DataExtractDate)
+```
+
+```{r}
+LAX_Data |> 
+  glimpse()
+```
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  clean_names()
+```
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  mutate(report_period = lubridate::mdy_hms(report_period))
+```
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  mutate(
+    year_flight = substr(report_period, 1, 4),
+    month_flight = substr(report_period, 6, 7),
+    day_flight = substr(report_period, 9, 10)
+  )
+```
+
+Task 1
+
+```{r}
+#Task 1
+LAX_Data |> 
+  group_by(arrival_departure) |>
+  summarise(
+    numberOfRecords = n(),
+    averagePassengers = mean(passenger_count, na.rm = TRUE),
+    totalPassengers = sum(passenger_count, na.rm = TRUE)
+  )
+```
+
+Task 2
+
+```{r}
+#Task 2
+LAX_Data |> 
+  group_by(domestic_international) |>
+  summarise(
+    numberOfRecords = n(),
+    averagePassengers = mean(passenger_count, na.rm = TRUE),
+    totalPassengers = sum(passenger_count, na.rm = TRUE)
+  )
+```
+
+Task 3
+
+```{r}
+#Task 3
+LAX_Data |> 
+  group_by(domestic_international) |>
+  filter(terminal == "TBIT") |> 
+  summarise(
+    numberOfRecords = n(),
+    averagePassengers = mean(passenger_count, na.rm = TRUE),
+    totalPassengers = sum(passenger_count, na.rm = TRUE)
+  )
+```
+
+Task 4
+
+```{r}
+#Task 4
+LAX_Data |> 
+  group_by(terminal) |> 
+  summarise(
+    totalPassengers = sum(passenger_count)
+  ) |> 
+  arrange(desc(totalPassengers))
+```
+
+Task 5
+
+```{r}
+#Task 5
+LAX_Data |> 
+  group_by(terminal) |> 
+  summarise(
+    totalPassengers = sum(passenger_count)
+  ) |> 
+  arrange(desc(totalPassengers)) |> 
+  ggplot(aes(x = totalPassengers, y = reorder(terminal, totalPassengers))) +
+  geom_bar(stat = "identity") +
+  labs(
+    title = "LAX Airport Traffic", subtitle = "Years 2006 - 2023", 
+    x = "Number of Passengers", y = "Terminal.", caption = "Source: data.gov"
+  )
+```
+
+Task 6
+
+```{r}
+#Task 6
+LAX_Data |> 
+  group_by(terminal) |> 
+  filter(domestic_international == "Domestic") |> 
+  summarise(
+    totalPassengers = sum(passenger_count)
+  ) |> 
+  arrange(desc(totalPassengers)) |> 
+  ggplot(aes(x = totalPassengers, y = reorder(terminal, totalPassengers))) +
+  geom_bar(stat = "identity") +
+  labs(
+    title = "LAX Airport Traffic", subtitle = "Years 2006 - 2023", 
+    x = "Number of Passengers", y = "Terminal.", caption = "Source: data.gov"
+  )
+```
+
+Task 7
+
+```{r}
+#Task 7
+LAX_Data |> 
+  group_by(year_flight) |> 
+  summarise(
+    totalPassengers = sum(passenger_count)
+  ) |> 
+  arrange(desc(totalPassengers))
+```
+
+Task 8
+
+```{r}
+#Task 8
+LAX_Data |> 
+  group_by(year_flight) |> 
+  summarise(
+    totalPassengers = sum(passenger_count)
+  ) |> 
+  arrange(desc(totalPassengers)) |> 
+  ggplot(aes(x = as.numeric(year_flight), y = totalPassengers)) +
+  geom_line(size = 2, color = "blue", linetype = "dashed") +
+  geom_point(size = 5, color = "blue") +
+  labs(
+    title = "LAX Passenger Traffic", subtitle = "Years 2006 - 2023", x = "Year", 
+    y = "Number Of Passenger", caption = "Source: Data.gov"
+  )
+```

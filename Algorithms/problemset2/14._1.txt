@@ -1,0 +1,10 @@
+Longest_Simple_Path(G)
+if t == s
+  return 0
+return Max_Length(t)
+
+Max_Length(i)
+if i == s
+  return 0
+i == i.previousWeight + edgeWeight from i.previous to i
+return i

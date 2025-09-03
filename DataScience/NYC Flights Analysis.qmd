@@ -1,0 +1,645 @@
+---
+title: "NYC 2023 Flights Analysis"
+format: html
+editor: visual
+author: Sam Johnson
+---
+
+Load the libraries
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(ggthemes)
+library(nycflights23)
+library(knitr)
+```
+
+View the airlines data frame (tibble format)
+
+```{r}
+nycflights23::airlines
+```
+
+Use `glimpse()` for airlines data frame
+
+```{r}
+nycflights23::airlines |> 
+  glimpse()
+```
+
+Use `head()` to inspect the first few rows of data
+
+```{r}
+nycflights23::airlines |> 
+  head()
+```
+
+Task 1: Show first ten rows now using `head()`
+
+```{r}
+nycflights23::airlines |> 
+  head(10)
+```
+
+Use `kable()` from knitr library to show a table
+
+```{r}
+airlines |> 
+  head() |> 
+  kable()
+```
+
+Rename the columns when showing the table
+
+```{r}
+airlines |> 
+  head() |> 
+  kable(col.names = c("Carrier Code", "Carrier Name"))
+```
+
+Airports data frame (tibble format)
+
+```{r}
+nycflights23::airports 
+```
+
+Task 2: Use `glimpse()` and `head()` for the airports data frame
+
+```{r}
+nycflights23::airports |> 
+  glimpse()
+
+nycflights23::airports |> 
+  head()
+```
+
+Task 3: Use `kable()` to show airports data as a table with new column names: Airport Code and Airport Name
+
+```{r}
+airports |> 
+  select(faa, name) |> 
+  kable(col.names = c("Airport Code", "Airport Name")) |> 
+  head(25)
+```
+
+Task 4: Use `glimpse()` for planes data frame
+
+```{r}
+planes |> 
+  glimpse()
+```
+
+Use `tabyl()` from janitor package to create a table that shows the count
+
+```{r}
+planes |> 
+  tabyl(engine)
+```
+
+format the table further: sort descending on the count, and show formatted percentage and totals
+
+```{r}
+planes |> 
+  tabyl(engine) |> 
+  arrange(desc(n)) |> 
+  adorn_totals("row")  |> 
+  adorn_pct_formatting() |> 
+  kable(col.names = c("Engine", "Count", "Percentage of Total"))
+```
+
+Let's rename the columns shown using `rename()` function
+
+```{r}
+planes |> 
+  tabyl(engine) |> 
+  arrange(desc(n)) |> 
+  adorn_totals("row")  |> 
+  adorn_pct_formatting() |> 
+  rename(Count = n, Percent = percent, EngineType = engine)
+```
+
+We can also rename using `kable()`
+
+```{r}
+planes |> 
+  tabyl(engine) |> 
+  arrange(desc(n)) |> 
+  adorn_totals("row")  |> 
+  adorn_pct_formatting() |> 
+  kable(col.names = c("Engine Type", "Count", "Percentage"))
+```
+
+Task 5: Create a similarly formatted table that shows the number of planes by each manufacturer, the percentage of total and the row totals
+
+```{r}
+planes |> 
+  tabyl(manufacturer) |> 
+    arrange(desc(n)) |> 
+    adorn_totals("row")  |> 
+    adorn_pct_formatting() |>
+    kable(col.names = c("Manufacturer", "Count", "Percentage of Total"))
+```
+
+We will focus on the flights data for the next several operations
+
+```{r}
+flights |> 
+  glimpse()
+```
+
+```{r}
+flights |> 
+  head()
+```
+
+Select specific columns
+
+```{r}
+flights |> 
+  select(year, month, day) |> 
+  head()
+```
+
+Alternate way to select columns
+
+```{r}
+columns_selected <- c("year", "month", "day")
+
+flights |> 
+  select(all_of(columns_selected)) |> 
+  head()
+```
+
+Columns not selected - Notice the use of the not (!) operator and the exclude (-) operator
+
+```{r}
+columns_selected <- c("year", "month", "day")
+
+flights |> 
+  select(!all_of(columns_selected)) |> 
+  head()
+
+## or 
+flights |> 
+  select(-all_of(columns_selected)) |> 
+  head()
+```
+
+Task 6: Select any other three columns of your choice
+
+```{r}
+new_columns_selected <- c("flight", "dep_time", "arr_time")
+
+flights |> 
+  select(all_of(new_columns_selected)) |> 
+  head()
+```
+
+Task 7: Select all of the other columns except the three columns selected earlier
+
+```{r}
+new_columns_selected <- c("flight", "dep_time", "arr_time")
+
+flights |> 
+  select(!all_of(new_columns_selected)) |> 
+  head()
+```
+
+Filter Operations
+
+Show data where flight originates in JFK
+
+```{r}
+flights |> 
+  filter(origin == "JFK")
+```
+
+Task 8: Only select the columns arr_delay and dep_delay for flights originating in JFK
+
+```{r}
+flights |> 
+  filter(origin == "JFK") |> 
+  select(arr_delay, dep_delay) |> 
+  head(10)
+```
+
+Show data where flight originates in JFK and lands in LAX
+
+```{r}
+flights |> 
+  filter(
+    origin == "JFK",
+    dest == "LAX"
+    )
+
+# alternatively
+flights |> 
+  filter(
+    origin == "JFK" &
+    dest == "LAX"
+    )
+
+```
+
+Task 9: Show arrival delay and departure delay for flights originating in JFK and landing in LAX
+
+```{r}
+flights |> 
+  filter(
+    origin == "JFK",
+    dest == "LAX"
+    ) |> 
+    select(arr_delay, dep_delay) |> 
+  head(10)
+```
+
+Show data for flights with arrival delay more than two hours (120) and departure delay of more than two hours (120) as well
+
+```{r}
+flights |> 
+  filter(
+    arr_delay > 120 &
+      dep_delay > 120
+  )
+```
+
+Task 10: Show data for the carrier United Airlines (UA), where flight origin is JFK and arrival delay is greater than 100 minutes
+
+```{r}
+flights |> 
+  select(carrier, origin, arr_delay) |> 
+  filter(
+    carrier == 'UA',
+    origin == "JFK",
+    arr_delay > 100
+    )
+```
+
+Filter for multiple values
+
+```{r}
+flights |> 
+  filter(
+    carrier == "UA" |
+    carrier == "DL" |
+    carrier == "YX"
+           )
+```
+
+Using the %in% operator
+
+```{r}
+carriers_included <- c("UA", "DL", "YX")
+
+flights |> 
+  filter(carrier %in% carriers_included) 
+```
+
+Task 11: Show data for flights that originate either in JFK, LGA or EWR
+
+```{r}
+origins_included <- c("JFK", "LGA", "EWR")
+
+flights |> 
+  filter(origin %in% origins_included) 
+```
+
+copy data frame to flights_data
+
+```{r}
+flights_Data <- flights
+```
+
+Create a new date column in data frame flights_Data by concatenating year, month and day
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(flight_date = paste0(year,"/", month, "/", day))
+```
+
+Check the data type of newly creted column
+
+```{r}
+flights_Data |> 
+  glimpse()
+```
+
+Convert the character data type to date
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(flight_date = ymd(flight_date))
+```
+
+Create a new column titled arr_late_early which shows if a flight arrived late or early Ref: https://dplyr.tidyverse.org/reference/if_else.html
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(arr_late_early = if_else(arr_delay > 0, "late", "early", missing = "missing data"))
+```
+
+Show if any values are missing for the newly created column arr_late_early
+
+```{r}
+flights_Data |> 
+  filter(arr_late_early == "missing data")
+```
+
+Create a new column dep_late_early. A flight is deemed to be late if dep_delay is greater than 0 and early if it is less
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(dep_late_early = if_else(dep_delay > 0, "late", "early", missing = "missing data"))
+```
+
+When there are more than two conditions, case_when is useful Ref: https://dplyr.tidyverse.org/reference/case_when.html
+
+We will recreate the column arr_late_early by classifying the data into "early", "late" and "on time" based on the values of arr_delay.
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(arr_late_early = 
+           case_when(
+             arr_delay > 0 ~ "late",
+             arr_delay < 0 ~ "early",
+             arr_delay == 0 ~ "on time",
+             is.na(arr_delay) ~ "missing data"
+           )
+  )
+```
+
+Task 12: Similarly, recreate the column dep_late_early by classifying the data into "late", "early", and "on time" based on the values of the column dep_delay
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(dep_late_early = 
+           case_when(
+             dep_delay > 0 ~ "late",
+             dep_delay < 0 ~ "early",
+             dep_delay == 0 ~ "on time",
+             is.na(dep_delay) ~ "missing data"
+           )
+  )
+```
+
+Let's find the proportion of flights that are on time, late, early or have missing values
+
+```{r}
+flights_Data |> 
+  group_by(arr_late_early) |> 
+  summarize(number_of_records = n()) |> 
+  mutate(perc_total = (number_of_records * 100 / sum(number_of_records)))
+```
+
+We can also use tabyl() as before
+
+```{r}
+flights_Data |> 
+  tabyl(arr_late_early) |> 
+  arrange(desc(n)) |> 
+  adorn_totals("row")  |> 
+  adorn_pct_formatting() 
+```
+
+Create the two tables in a similar manner for the column dep_late_early to show the percentage of flights that departed early, late, or on time
+
+Task 13: Create a table using group_by and summarize that shows the count (number of records) and percentage
+
+```{r}
+flights_Data |> 
+  group_by(dep_late_early) |> 
+  summarize(number_of_records = n()) |> 
+  mutate(perc_total = (number_of_records * 100 / sum(number_of_records)))
+```
+
+Task 14: Create a table using tabyl that shows the count and the percentage as a formatted table
+
+```{r}
+flights_Data |> 
+  tabyl(dep_late_early) |> 
+  arrange(desc(n)) |> 
+  adorn_totals("row")  |> 
+  adorn_pct_formatting() 
+```
+
+Create a new column, gain, that shows the time gained or lost during the journey
+
+```{r}
+flights_Data <- flights_Data |> 
+  mutate(gain = (dep_delay - arr_delay))
+```
+
+Let's check the positive gain (time gained) and negative gain (time lost) separately
+
+Let's first check the summary statistics for positive gain (time gained) during the flight
+
+```{r}
+flights_Data |> 
+  filter(gain > 0) |> 
+  select(gain) |> 
+  summary()
+```
+
+Task 15: Similarly, check the summary statistics for negative gain (time lost) during the flight
+
+```{r}
+flights_Data |> 
+  filter(gain < 0) |> 
+  select(gain) |> 
+  summary()
+```
+
+Calculate the number of flights for a given origin and destination for each flight
+
+```{r}
+flights |> 
+  group_by(carrier, flight, origin, dest) |> 
+  tally() |> 
+  arrange(desc(n)) |> 
+  ungroup()
+
+```
+
+Let's check the average departure delay by each carrier and sort it in descending order of average delay. We will only consider positive values (late departures) since negative values indicate early departure.
+
+```{r}
+flights_Data |> 
+  filter(dep_delay > 0) |> 
+  group_by(carrier) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  arrange(desc(mean_dep_delay)) |> 
+  ungroup()
+```
+
+Now create a bar chart that shows the mean departure delay by each carrier
+
+```{r}
+flights_Data |> 
+  filter(dep_delay > 0) |> 
+  group_by(carrier) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  arrange(desc(mean_dep_delay)) |> 
+  ungroup() |>  
+ggplot(aes(x = reorder(carrier, mean_dep_delay), y = mean_dep_delay, fill = carrier)) +
+geom_col() +
+labs(
+  title = "Mean Departure Delay by Each Carrier",     
+  subtitle = "NY 2023", 
+  caption = "Source: NYC Flights 2023 dataset", 
+  x = "Carrier", 
+  y = "Mean Departure Delay" 
+  ) +
+coord_flip() +
+theme_minimal()
+```
+
+Task 16: Create a similar table for only negative values for dep_delay, indicating early departure.
+
+```{r}
+flights_Data |> 
+  filter(dep_delay < 0) |> 
+  group_by(carrier) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  arrange(desc(mean_dep_delay)) |> 
+  ungroup()
+```
+
+Task 17:Create a horizontal bar chart that shows the **mean early departure** by each **carrier**.
+
+```{r}
+flights_Data |> 
+  filter(dep_delay < 0) |> 
+  group_by(carrier) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  arrange(mean_dep_delay) |> 
+  ungroup() |>  
+ggplot(aes(x = reorder(carrier, mean_dep_delay), y = mean_dep_delay, fill = carrier)) +
+geom_col() +
+labs(
+  title = "Mean Departure time early by Each Carrier",     
+  subtitle = "NY 2023", 
+  caption = "Source: NYC Flights 2023 dataset", 
+  x = "Carrier", 
+  y = "Mean Departure Delay" 
+  ) +
+coord_flip() +
+theme_minimal()
+```
+
+Create a histogram of values for departure delay (positive values of `dep_delay`)
+
+```{r}
+flights_Data |> 
+  filter(dep_delay > 0) |> 
+  ggplot(aes(x = dep_delay))+
+  geom_histogram(
+    binwidth = 10, 
+    color = "darkblue", 
+    fill = "lightblue"
+    ) +
+  labs(
+    title = "Histogram: Departure Delay",
+    subtitle = "NY Flights 2023",
+    x = "Departure Delay",
+    y = "Number of Flights",
+    caption = "Source: NYC 2023 dataset"
+  ) +
+theme_minimal()
+```
+
+Task 18: Create a histogram for negative values for departure delay (early departures)
+
+```{r}
+flights_Data |> 
+  filter(dep_delay < 0) |> 
+  ggplot(aes(x = dep_delay))+
+  geom_histogram(
+    binwidth = 2, 
+    color = "darkblue", 
+    fill = "lightblue"
+    ) +
+  labs(
+    title = "Histogram: Departure time early",
+    subtitle = "NY Flights 2023",
+    x = "Departure time early",
+    y = "Number of Flights",
+    caption = "Source: NYC 2023 dataset"
+  ) +
+theme_minimal()
+```
+
+Create a scatter plot that shows the relationship between **departure delay** and **arrival delay**
+
+```{r}
+flights_Data |> 
+  filter(!is.na(dep_delay) & !is.na(arr_delay)) |> 
+  ggplot(aes(x = dep_delay, y = arr_delay)) + 
+  geom_point() +
+  labs(
+    title = "Relationship between departure delay and arrival delay",
+    subtitle = "Flights - New York 2023",
+    caption = "Source: NYC 2023 Dataset",
+    x = "Departure Delay",
+    y = "Arrival Delay"
+  ) 
+```
+
+Task 19: Create a similar scatter plot for the **gain** and the **airtime**. Only consider positive gain values:
+
+```{r}
+flights_Data |> 
+  filter(!is.na(gain) & !is.na(air_time)) |> 
+  filter(gain > 0) |> 
+  ggplot(aes(x = air_time, y = gain)) + 
+  geom_point() +
+  labs(
+    title = "Relationship between departure air time and gained time",
+    subtitle = "Flights - New York 2023",
+    caption = "Source: NYC 2023 Dataset",
+    x = "Air teme",
+    y = "gain"
+  ) 
+```
+
+Create a line chart that shows the mean departure delay by each month
+
+```{r}
+flights_Data |> 
+  filter(dep_delay > 0) |> 
+  group_by(month) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  ungroup() |> 
+  ggplot(aes(x = month, y = mean_dep_delay)) +
+  geom_line(color = "green4", linewidth = 1) +
+  labs(
+    title = "Mean Departure Delay by Each Month",
+    subtitle = "New York Flights 2023",
+    caption = "Source: NYC 2023 Dataset",
+    x = "Month",
+    y = "Mean Departure Delay"
+  ) + 
+  theme_minimal() + # Apply a minimal theme
+  scale_x_continuous(breaks = seq(0, 12, 1)) 
+```
+
+Task 20: Create a similar line chart for showing **mean departure delay** for each **day** of the month
+
+```{r}
+flights_Data |> 
+  filter(dep_delay > 0) |> 
+  group_by(day) |> 
+  summarize(mean_dep_delay = mean(dep_delay, na.rm = TRUE)) |> 
+  ungroup() |> 
+  ggplot(aes(x = day, y = mean_dep_delay)) +
+  geom_line(color = "green4", linewidth = 1) +
+  labs(
+    title = "Mean Departure Delay by Each day",
+    subtitle = "New York Flights 2023",
+    caption = "Source: NYC 2023 Dataset",
+    x = "day of the month",
+    y = "Mean Departure Delay"
+  ) + 
+  theme_minimal() + # Apply a minimal theme
+  scale_x_continuous(breaks = seq(0, 31, 1)) 
+```

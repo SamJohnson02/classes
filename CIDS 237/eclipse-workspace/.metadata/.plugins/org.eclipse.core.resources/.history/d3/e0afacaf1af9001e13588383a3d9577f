@@ -1,0 +1,72 @@
+package a5;
+
+public class BinarySearchTree {
+
+	private Node root;
+
+	public int nodeCount() {
+		return nodeCountHelper(root);
+	}
+	
+	private int nodeCountHelper(Node current) {
+		if (current == null) 
+			return 0;
+		
+		int leftCount = nodeCountHelper(current.left);
+		int rightCount = nodeCountHelper(current.right);
+		return leftCount + rightCount + 1;
+	}
+	
+	public int leafCount() {
+		return 0;
+	}
+
+	public int height() {
+		// TODO write this method.
+		return 0;
+	}
+
+	public void printLevel(int level) {
+		// TODO write this method.		
+	}
+
+	
+	public void insert(int key, String value) {
+		if (root == null) {
+			root = new Node();
+			root.key = key;
+			root.value = value;
+			return;
+		}
+
+		insertHelper(root, key, value);
+
+	}
+
+	private void insertHelper(Node currentNode, int key, String value) {
+
+		if (key < currentNode.key) {
+			if (currentNode.left == null) {
+				Node nodeToInsert = new Node();
+				nodeToInsert.key = key;
+				nodeToInsert.value = value;
+				currentNode.left = nodeToInsert;
+				return;
+			}
+			insertHelper(currentNode.left, key, value);
+
+		} else {
+			if (currentNode.right == null) {
+				Node nodeToInsert = new Node();
+				nodeToInsert.key = key;
+				nodeToInsert.value = value;
+				currentNode.right = nodeToInsert;
+				return;
+			}
+			insertHelper(currentNode.right, key, value);
+		}
+
+	}
+
+}
+

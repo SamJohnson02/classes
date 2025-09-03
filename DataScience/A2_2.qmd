@@ -1,0 +1,167 @@
+---
+title: "A2_2"
+author: "Sam Johnson"
+format: html
+editor: visual
+---
+
+#### Los Angeles Airport - Data Analysis
+
+#### Load the necessary libraries
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(readr)
+```
+
+#### Get the data
+
+##### Modify the file reference to the file on your computer
+
+```{r}
+
+LAX_Data <- read_csv("/Users/samjohnson/Data Science/Los_Angeles_International_Airport_-_Passenger_Count_By_Carrier_Type.csv")
+```
+
+```{r}
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### View selected columns without storing the results
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) |> 
+  tail(15)
+```
+
+
+
+```{r}
+LAX_Data |> 
+  select(ReportPeriod, Passenger_Count) |> 
+  tail(15)
+```
+
+##### View selected columns without storing the results; show first few rows
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) |> 
+  head()
+```
+
+##### View selected columns without storing the results; show last few rows
+
+```{r}
+LAX_Data |> 
+  select(Arrival_Departure, FlightType) |> 
+  tail()
+```
+
+##### Select needed columns and save the result in a new data frame
+
+```{r}
+LAX_Data2 <- LAX_Data |> 
+  select(Arrival_Departure, FlightType) 
+
+LAX_Data2 |> 
+  glimpse()
+```
+
+##### Remove the column not needed and reassign the result to the data frame
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  select(-DataExtractDate)
+
+# View the data frame to see the columns
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### Rename a column
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  rename(ReportedDate = ReportPeriod)
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### Convert data in 'character' data type to 'date' data type
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(newDate1 = as.Date(ReportedDate, format = "%m/%d/%Y"))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### Extract the necessary part of the data since hour, minute, sec is not needed
+
+```{r}
+LAX_Data <- LAX_Data |> 
+  mutate(ReportedDate2 = substr(ReportedDate,1,10))
+
+LAX_Data |> 
+  glimpse()
+```
+
+```{r}
+# Create a new column called newDate and convert the data type from character to date 
+# format
+LAX_Data <- LAX_Data |> 
+  mutate(newDate2 = mdy_hms(ReportedDate))
+
+# if mdy function is applied, the data should be in the same format
+LAX_Data <- LAX_Data |> 
+  mutate(newDate3 = mdy(ReportedDate2))
+
+LAX_Data |> 
+  glimpse()
+```
+
+##### Find difference between two dates
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(dateDiffDays = difftime(newDate1, newDate3, units="days"))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### \# convert the date difference column to numeric format
+
+```{r}
+
+LAX_Data <- LAX_Data |> 
+  mutate(dateDiffDays = as.numeric(dateDiffDays))
+
+LAX_Data |> 
+  glimpse()
+
+```
+
+##### filter the dataframe to see if there are any anomalies
+
+```{r}
+LAX_Data |> 
+  filter(dateDiffDays < 0 | dateDiffDays > 0) |> 
+  head()
+```
+

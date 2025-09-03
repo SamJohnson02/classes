@@ -1,0 +1,15 @@
+package a6;
+
+public class Trial {
+
+	public static void main(String[] args) {
+		
+		
+		HashTable ht = new HashTable(4, true);
+		
+		ht.insert("cow");
+		
+		ht.printAll();
+	}
+
+}

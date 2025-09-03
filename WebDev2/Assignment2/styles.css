@@ -1,0 +1,166 @@
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  background-image: url('images/bbcourt.png');
+  height: 100vh;
+  width: 100vw;
+  background-size: 100% 100%;
+}
+
+#titleID, #score {
+  margin: 0 auto;
+}
+
+#top {
+  display: flex;
+  justify-content: space-between;
+}
+
+#topLeft, #topRight {
+  background-color: tan;
+  margin-top: 0;
+  padding: 10px;
+  width: 30%;
+  border: 3px solid black;
+  border-top: 0;
+}
+
+#topLeft {
+  border-left: 0;
+}
+
+#topRight {
+  border-right: 0;
+}
+
+#topCenter {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+#help {
+  background-color: tan;
+  height: 1em;
+  border: 1px solid black;
+  padding: 0;
+  margin: 0 auto;
+  cursor: pointer;
+  width: 100px;
+}
+
+#help:hover{
+  color: cyan;
+  border: 1px solid cyan;
+}
+
+#helpList {
+  display: none;
+  background-color: tan;
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  border: 3px solid black;
+}
+
+#helpList p {
+  margin: 6px;
+}
+
+#imageID {
+  cursor: pointer;
+  display: block;
+  margin: 0px auto;
+  border-radius: 50%;
+  height: 276px;
+  width: 276px;
+  position: fixed;
+  bottom: calc(50vh - 138px);
+  left: 0;
+  right: 0;
+  z-index: 99;
+  box-shadow: 0 10px 15px;
+}
+
+/* ------------------------ */
+.upgrades {
+  background-color: gray;
+  cursor: pointer;
+}
+
+#upgradesBox {
+  background-color: tan;
+  margin: 0px auto;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  border-top: 3px solid black;
+  height: 220px;
+}
+
+#clickUpgrades {
+  text-align: left;
+  margin: 0;
+  padding: 10px;
+}
+
+#upgradeList {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 0;
+  padding: 10px;
+}
+
+#autoClickUpgrades {
+  text-align: left;
+  margin: 0;
+  padding: 10px;
+}
+
+#upgradeListAuto {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 0;
+  padding: 10px;
+}
+
+#upgradeListAuto h4, #upgradeList h4 {
+  text-align: center; 
+  width: 23%;
+  border: 2px solid black;
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+}
+
+/* ------------------------ */
+
+#side {
+  z-index: 99;
+  position: absolute;
+  right: 0;
+  bottom: 220px;
+  height: 382px;
+  width: 200px;
+  border: 3px solid black;
+  border-right: 0;
+  background-color: tan;
+}
+
+.courtUp {
+  border: 1px solid black;
+  margin: 5px auto;
+  width: 50%;
+  cursor: pointer;
+  background-color: gray;
+}
+
+#u1 {
+  background-color: 'lightgreen';
+}

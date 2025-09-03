@@ -1,0 +1,5 @@
+remotes::install_github("mlverse/chattr")
+Sys.setenv(OPENAI_API_KEY = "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")
+library("chattr")
+detach("package:chattr", unload = TRUE)
+chattr_app()

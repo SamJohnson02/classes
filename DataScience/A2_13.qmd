@@ -1,0 +1,435 @@
+---
+title: "Minneapolis City Data Analysis"
+author: Sam Johnson
+date: "__________________"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(ggthemes)
+library(knitr)
+```
+
+## City of Minneapolis 311 Calls Analysis
+
+# Import all data 
+```{r}
+public_311_2015 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2015.csv")
+public_311_2016 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2016.csv")
+public_311_2017 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2017.csv")
+public_311_2018 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2018.csv")
+public_311_2019 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2019.csv")
+public_311_2020 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2020.csv")
+public_311_2021 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2021.csv")
+public_311_2022 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2022.csv")
+public_311_2023 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2023.csv")
+public_311_2024 <- read_csv("/Users/samjohnson/Data Science/public_data/Public_311_2024.csv")
+```
+
+
+
+
+
+Perform pre-processing of data
+
+```{r}
+
+public_311_2015 |> 
+  glimpse()
+
+public_311_2015 <- public_311_2015 |> 
+  clean_names()
+
+public_311_2015 |> 
+  glimpse()
+
+public_311_2015 <- public_311_2015 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2015 |> 
+  glimpse()
+
+public_311_2015 <- public_311_2015 |> 
+  mutate(closeddatetime = mdy_hm(closeddatetime), openeddatetime = mdy_hm(openeddatetime)) 
+
+public_311_2015 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2016 <- public_311_2016 |> 
+  clean_names()
+
+public_311_2016 <- public_311_2016 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2016 <- public_311_2016 |> 
+  mutate(
+    closeddatetime = mdy_hm(closeddatetime), 
+    openeddatetime = mdy_hm(openeddatetime)
+    ) 
+
+public_311_2016 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2017 <- public_311_2017 |> 
+  clean_names()
+
+public_311_2017 <- public_311_2017 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2017 <- public_311_2017 |> 
+  mutate(
+    closeddatetime = mdy_hm(closeddatetime), 
+    openeddatetime = mdy_hm(openeddatetime)
+    ) 
+
+public_311_2017 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2018 <- public_311_2018 |> 
+  clean_names()
+
+public_311_2018 <- public_311_2018 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2018 <- public_311_2018 |> 
+  mutate(
+    closeddatetime = mdy_hm(closeddatetime), 
+    openeddatetime = mdy_hm(openeddatetime)
+    ) 
+
+public_311_2018 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2019 <- public_311_2019 |> 
+  clean_names()
+
+public_311_2019 <- public_311_2019 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2019 <- public_311_2019 |> 
+  mutate(
+    closeddatetime = mdy_hm(closeddatetime), 
+    openeddatetime = mdy_hm(openeddatetime)
+    ) 
+
+public_311_2019 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2020 <- public_311_2020 |> 
+  clean_names()
+
+public_311_2020 <- public_311_2020 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2020 <- public_311_2020 |> 
+  mutate(
+    closeddatetime = ymd_hms(closeddatetime), 
+    openeddatetime = ymd_hms(openeddatetime)
+    ) 
+
+public_311_2020 |> 
+  glimpse()
+```
+
+
+```{r}
+
+public_311_2021 <- public_311_2021 |> 
+  clean_names()
+
+public_311_2021 <- public_311_2021 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2021 <- public_311_2021 |> 
+  mutate(closeddatetime = ymd_hms(closeddatetime), openeddatetime = ymd_hms(openeddatetime)) 
+
+public_311_2021 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2022 <- public_311_2022 |> 
+  clean_names()
+
+public_311_2022 <- public_311_2022 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2022 <- public_311_2022 |> 
+  mutate(
+    closeddatetime = ymd_hms(closeddatetime), 
+    openeddatetime = ymd_hms(openeddatetime)
+    ) 
+
+public_311_2022 |> 
+  glimpse()
+```
+
+```{r}
+
+public_311_2023 <- public_311_2023 |> 
+  clean_names()
+
+public_311_2023 <- public_311_2023 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2023 <- public_311_2023 |> 
+  mutate(
+    closeddatetime = ymd_hms(closeddatetime), 
+    openeddatetime = ymd_hms(openeddatetime)
+    ) 
+
+public_311_2023 |> 
+  glimpse()
+```
+
+
+```{r}
+
+public_311_2024 <- public_311_2024 |> 
+  clean_names()
+
+public_311_2024 <- public_311_2024 |> 
+  select(subjectname, reasonname, typename, title, openeddatetime, closeddatetime, casestatus)
+
+public_311_2024 <- public_311_2024 |> 
+  mutate(
+    closeddatetime = ymd_hms(closeddatetime), 
+    openeddatetime = ymd_hms(openeddatetime)
+    ) 
+
+public_311_2024 |> 
+  glimpse()
+```
+
+
+```{r}
+
+public_311_Data <- rbind(public_311_2024, public_311_2023)
+public_311_Data <- rbind(public_311_Data, public_311_2022)
+public_311_Data <- rbind(public_311_Data, public_311_2021)
+public_311_Data <- rbind(public_311_Data, public_311_2020)
+public_311_Data <- rbind(public_311_Data, public_311_2019)
+public_311_Data <- rbind(public_311_Data, public_311_2018)
+public_311_Data <- rbind(public_311_Data, public_311_2017)
+public_311_Data <- rbind(public_311_Data, public_311_2016)
+public_311_Data <- rbind(public_311_Data, public_311_2015)
+
+public_311_Data |> 
+  glimpse()
+```
+
+
+```{r}
+public_311_Data <- public_311_Data |>
+  mutate(year_received = format(openeddatetime, format = "%Y"))
+
+public_311_Data <- public_311_Data |>
+  mutate(month_received = format(openeddatetime, format = "%m"))
+
+
+public_311_Data <- public_311_Data |> 
+  mutate(timediff_hours = difftime(closeddatetime, openeddatetime, units = "hours"))
+
+public_311_Data <- public_311_Data |> 
+  mutate(timediff_hours = as.numeric(timediff_hours)) 
+
+# check the data for any anomalies
+public_311_Data |> 
+  select(timediff_hours) |> 
+  summary()
+
+
+# check how many records have negative values for time difference
+
+public_311_Data |> 
+  select(timediff_hours) |> 
+  filter(timediff_hours < 0) |> 
+  tally()
+
+# check if two columns have the same data: typename and title
+nrow(public_311_Data) == public_311_Data |> filter(typename == title) |> tally()
+
+# remove column that is not required
+public_311_Data <- public_311_Data |> select(-title)
+  
+```
+
+```{r}
+
+# changing date time format to only date
+public_311_Data |> 
+  mutate(
+    openeddatetime2 = as.Date(openeddatetime), 
+    closeddatetime2 = as.Date(closeddatetime)
+    ) |> 
+  glimpse()
+
+# creating new columns that have only date format while keeping original columns
+public_311_Data <- public_311_Data |> 
+  mutate(
+    openeddatetime2 = as.Date(openeddatetime), 
+    closeddatetime2 = as.Date(closeddatetime)
+    ) 
+
+```
+
+## Export data as csv
+
+```{r}
+public_311_Data |> write_csv("public_data/Public_311_Data.csv")
+```
+
+## Data Analysis Including Plots
+
+# 4) The field time_diff_hours indicates the number of hours that it took to close the issue. Let's investigate how the values are distributed in the data. 
+
+```{r}
+public_311_Data |>
+  select(timediff_hours) |> 
+  summary()
+```
+
+# Notice that there are values less than 0 which should not be accurate. Let's find out how many records have such an issue.
+
+```{r}
+public_311_Data |>
+  filter(timediff_hours < 0) |> 
+  tally()
+```
+
+# Task 1
+
+#Using glimpse(), identify the column names and the data type of the column names. This is mainly to refresh your memory of the column names and data types of these columns. 
+
+#Create a table that shows the total number of records for each subject name (column: subjectname). Sort the number of records in descending order. Which categories seem to get high number of calls (records)? 
+
+```{r}
+public_311_Data |> 
+  glimpse()
+```
+
+```{r}
+public_311_Data |> 
+  group_by(subjectname) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 2
+
+# Create a similar table for the column reasonname. 
+
+```{r}
+public_311_Data |> 
+  group_by(reasonname) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 3
+
+# Now use the grouping of both subjectname and reasonname so that one can see the hierarchy. 
+
+```{r}
+public_311_Data |> 
+  group_by(subjectname, reasonname) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 4
+
+# Now using the groupings of subjectname, reasonname, and typename, show the breakdown of the number of calls (numberOfRecords) as shown below. (You can modify the code above to get the table shown below)
+
+```{r}
+public_311_Data |> 
+  group_by(subjectname, reasonname, typename) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 5
+
+# Modify the R code for task 4 to only show result for the subjectname category of "Streets"
+
+```{r}
+public_311_Data |> 
+  filter(subjectname == "Streets") |> 
+  group_by(subjectname, reasonname, typename) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup()
+```
+
+# Task 6
+
+# Based on the table created in Task 1, create a horizontal bar chart that shows the number of 311 calls for each category. 
+
+```{r}
+public_311_Data |> 
+  group_by(subjectname) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  ggplot(aes(x = reorder(subjectname, numberOfRecords), y = numberOfRecords)) +
+  geom_bar(stat = "identity", color = "red") +
+  labs(title = "Number of each Subject", x = "Subject Name", y = "Number of Records") +
+  coord_flip()
+```
+
+# Task 7
+
+# Using the year_received column, create the following table that shows the number of 311 calls made for each year. Use year_received as the column for grouping.  
+
+```{r}
+public_311_Data |> 
+  group_by(year_received) |>
+  summarise(numberOfRecords = n()) |> 
+  ungroup()
+```
+
+# Task 8
+
+# Now create a line chart that shows this information in the table above. 
+
+```{r}
+public_311_Data |> 
+  group_by(year_received) |>
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |>
+  ungroup() |> 
+  ggplot(aes(x = ymd(year_received, truncated = 2L), y = numberOfRecords)) +
+  geom_line(size = 2, color = "black") +
+  geom_point(size = 4, color = "red") +
+  labs(x = "Year", y = "Count", title = "Number of 311 Calls by Each Subject")
+```
+
+
+
+

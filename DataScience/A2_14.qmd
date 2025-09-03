@@ -1,0 +1,149 @@
+---
+title: "Baltimore City Employee Data Analysis"
+format: html
+editor: visual
+author: Sam Johnson
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#### Load Libraries
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(ggthemes)
+library(readr)
+```
+
+##### Import Data - Replace code with your own import statement
+
+```{r}
+city_Data <- read_csv("/Users/samjohnson/Data Science/Baltimore_City_Employee_Salaries.csv")
+
+```
+
+```{r}
+city_Data |> 
+  glimpse()
+
+city_Data <- city_Data |> 
+  select(-ID)
+
+city_Data <- city_Data |> 
+  clean_names()
+
+city_Data |> 
+  get_dupes() |> 
+  View()
+
+city_Data <- city_Data |> 
+  distinct() 
+
+city_Data <- city_Data |> 
+  mutate(hire_date2 = str_sub(hire_date, 1,10)) |> 
+  mutate(hire_date = ymd(hire_date2))
+
+
+city_Data <- city_Data |> 
+mutate(days_of_service = as.numeric(difftime(Sys.Date(), hire_date, units = "days"))) 
+
+city_Data <- city_Data |> 
+  mutate(year_hired = format(hire_date, format = "%Y"))
+
+city_Data <- city_Data |>
+  mutate(years_of_service = as.numeric(format(Sys.Date(), format = "%Y")) - as.numeric(year_hired))
+
+city_Data <- city_Data |> 
+  mutate(job_title = str_to_upper(job_title))
+
+city_Data |> 
+  select(years_of_service) |> 
+  summary()
+
+city_Data |> 
+  group_by(years_of_service) |> 
+  tally() |> 
+  arrange(desc(years_of_service))
+
+city_Data |> 
+  select(job_title) |> 
+  group_by(job_title) |> 
+  tally()
+```
+
+
+#create csv file
+```{r}
+city_Data |> 
+  write_csv("/Users/samjohnson/Data Science/city_data.csv")
+```
+
+
+
+#create histogram
+```{r}
+hist(city_Data$years_of_service)
+```
+
+
+# Generate four or five of your own questions about this data set that uses the knowledge and skills you have gained so far. 
+
+# Create appropriate visualizations that include a histogram, bar/column chart, scatter plot, and line chart as needed. For scatter plot you can consider the years of service and salary as two variables to plot. 
+
+```{r}
+city_Data |> 
+  glimpse()
+```
+
+# 1
+```{r}
+city_Data |> 
+  filter(annual_salary <= 50000) |> 
+  group_by(agency_name) |> 
+  summarise(numberOfRecords = n()) |> 
+  arrange(desc(numberOfRecords)) |> 
+  ungroup() |> 
+  head(10) |> 
+  ggplot(aes(x = reorder(agency_name, numberOfRecords), y = numberOfRecords)) +
+  geom_bar(stat = "identity", color = "black", fill = "red") +
+  labs(title = "City Data", subtitle = "Number of Records for each Agency where the Annual Salary is Less than 50000", x = "Agency Name", y = "Number of Records") +
+  coord_flip() +
+  theme_minimal()
+```
+
+# 2
+```{r}
+city_Data |> 
+  filter(agency_name == "OED-Employment Dev") |> 
+  group_by(hire_date) |> 
+  summarise(numberOfRecords = n()) |> 
+  ggplot(aes(x = ymd(hire_date), y = numberOfRecords)) +
+  geom_line(size = 2, color = "black") +
+  geom_point(color = "red", size = 4) +
+  labs() +
+  theme_minimal()
+```
+
+# 3
+```{r}
+city_Data |> 
+  filter(years_of_service <= 80, annual_salary >= 20000, fiscal_year == "FY2015") |> 
+  ggplot(aes(x = years_of_service, y = annual_salary)) + 
+  geom_point(size = 2, color = "black") + 
+  labs(title = "Scatter plot for 2015", subtitle = "salary per year above 20000 in 2015", x = "Years of Service", y = "Annual Salary") +
+  theme_minimal()
+```
+
+# 4
+```{r}
+city_Data |> 
+  group_by(year_hired) |> 
+  summarise(numberOfRecords = n()) |> 
+  ggplot(aes(x = year_hired,y = numberOfRecords)) +
+  geom_bar(stat = "identity", color = "green", outline = "black") +
+  labs(title = "Number of hires per year", x = "Year Hired", y = "Number of records") +
+  theme_dark()
+```

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basketball Bouncer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="wrapper">
+    <div id="top">
+      <div id="topLeft">
+        <h1 id="titleID">Basketball Bouncer</h1>
+        <div id="score">
+          <h2>Score: <br><span id="scoreID">0</span></h2>
+        </div>
+      </div>
+      <div id="topCenter">
+        <h4 id="help">How to play</h4>
+        <div id="helpList">
+          <p>Click The basketball to gain points</p>
+          <p>Buy upgrades</p>
+          <p>Each upgrade you buy unlocks a new court color</p>
+          <p>Get to Infinity to win</p>
+          <a href="help.html" target="_blank">More</a>
+        </div>
+      </div>
+      <div id="topRight">
+        <h3>Bounce Strength: <br><span id="clickStrength">1</span></h3>
+        <h3>Auto-Bounces per Second: <br><span id="cps">0</span></h3>
+      </div>
+    </div>
+    </div>  
+    <div id="image">
+      <img src="images/basketball.png" alt="Default Image" id="imageID">
+    </div>
+    <div id="side">
+      <h2>Cosmetics</h2>
+      <p>Court Upgrades</p>
+      <h5 class="courtUp" id="u1">Court 1: <br><span id="orange">Unlocked</span></h5>
+      <h5 class="courtUp" id="u2">Court 2: <br><span id="purple">500</span></h5>
+      <h5 class="courtUp" id="u3">Court 3: <br><span id="candy">2500</span></h5>
+      <h5 class="courtUp" id="u4">Court 4: <br><span id="gum">10000</span></h5>
+      <p>Ball Upgrades</p>
+      <h5 class="courtUp" id="b1">Ball 1: <br><span id="orangeBall">Unlocked</span></h5>
+      <h5 class="courtUp" id="b2">Ball 2: <br><span id="wolvesBall">100000</span></h5>
+    </div>
+    <div id="upgradesBox">
+      <h3 id="clickUpgrades">Bounce Upgrades</h3>
+      <div id="upgradeList">
+        <h4 id="upgrade1" class="upgrades">Bounce Strength: +1<br> Upgrade Cost: <span id="upgrade1Cost">50</span></h4>
+        <h4 id="upgrade2" class="upgrades">Bounce Strength: *2 <br> Upgrade Cost: <span id="upgrade2Cost">500</span></h4>
+        <h4 id="upgrade3" class="upgrades">Bounce Strength: ^2 <br> Upgrade Cost: <span id="upgrade3Cost">10000</span></h4>
+        <h4 id="upgrade4" class="upgrades">Bounce Strength: ???? <br> Upgrade Cost: <span id="upgrade4Cost">250000</span></h4>
+      </div>
+      <h3 id="autoClickUpgrades">Auto-Bounce Upgrades</h3>
+      <div id="upgradeListAuto">
+        <h4 id="upgrade1A" class="upgrades">Auto-Bounce: +10 <br> Upgrade Cost: <span id="upgrade1Acost">1000</span></h4>
+        <h4 id="upgrade2A" class="upgrades">Auto-Bounce: +500 <br> Upgrade Cost: <span id="upgrade2Acost">75000</span></h4>
+        <h4 id="upgrade3A" class="upgrades">Auto-Bounce: *10 <br> Upgrade Cost: <span id="upgrade3Acost">1000000000</span></h4>
+        <h4 id="upgrade4A" class="upgrades">Auto-Bounce: ???? <br> Upgrade Cost: <span id="upgrade4Acost">999999</span></h4>
+      </div>
+    </div>
+    <div id="bottom">
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

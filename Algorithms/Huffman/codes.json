@@ -1,0 +1,42 @@
+{
+  "5": {
+    "binary_code": "0",
+    "freq": 47
+  },
+  "a": {
+    "binary_code": "10",
+    "freq": 33
+  },
+  "6": {
+    "binary_code": "110",
+    "freq": 15
+  },
+  "h": {
+    "binary_code": "1110",
+    "freq": 11
+  },
+  " ": {
+    "binary_code": "11110",
+    "freq": 5
+  },
+  "s": {
+    "binary_code": "111110",
+    "freq": 3
+  },
+  "T": {
+    "binary_code": "11111100",
+    "freq": 1
+  },
+  "e": {
+    "binary_code": "11111101",
+    "freq": 1
+  },
+  "t": {
+    "binary_code": "11111110",
+    "freq": 1
+  },
+  "7": {
+    "binary_code": "11111111",
+    "freq": 1
+  }
+}

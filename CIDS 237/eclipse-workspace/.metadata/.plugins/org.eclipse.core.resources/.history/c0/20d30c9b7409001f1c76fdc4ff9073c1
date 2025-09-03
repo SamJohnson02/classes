@@ -1,0 +1,28 @@
+package a6;
+
+public class Trial {
+
+	public static void main(String[] args) {
+		
+		
+		HashTable ht = new HashTable(8, true);
+
+		ht.insert("a");
+		ht.insert("b");
+		ht.insert("c");
+		ht.insert("d");
+		
+		HashTable htf = new HashTable(4);
+		
+		htf.insert("cow");
+		htf.insert("cows");
+		htf.insert("cowss");
+		htf.insert("cowsss");
+		
+		
+		ht.printAll();
+		System.out.println(" ");
+		htf.printAll();
+	}
+
+}

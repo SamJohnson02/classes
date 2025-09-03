@@ -1,0 +1,30 @@
+package a6;
+
+public class Trial {
+
+	public static void main(String[] args) {
+		
+		
+		HashTable ht = new HashTable(4, true);
+
+		ht.insert("cow");
+		ht.insert("cows");
+		ht.insert("cowss");
+		ht.insert("cowsss");
+		
+		
+		ht.printAll();
+		
+		System.out.println(	ht.hashFunction2("cow"));
+		System.out.println(	ht.hashFunction2("cows"));
+		System.out.println(	ht.hashFunction2("cowss"));
+		System.out.println(	ht.hashFunction2("cowsss"));
+		
+	
+	
+	
+	
+
+	}
+
+}

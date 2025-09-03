@@ -1,0 +1,22 @@
+INSERT INTO cached_recommendations (input_album, original_artist, recommendations)
+VALUES (
+    'Test-Album',
+    'Test-Artist',
+    '[
+        {
+            "title": "Album1",
+            "artist": "Artist1",
+            "image_url": "https://example.com/album1.jpg"
+        },
+        {
+            "title": "Album2",
+            "artist": "Artist2",
+            "image_url": "https://example.com/album2.jpg"
+        },
+        {
+            "title": "Album3",
+            "artist": "Artist3",
+            "image_url": "https://example.com/album3.jpg"
+        }
+    ]'
+);
